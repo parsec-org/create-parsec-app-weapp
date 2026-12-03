@@ -1,9 +1,31 @@
 import path from 'path'
 import { defineConfig, type UserConfigExport } from '@tarojs/cli'
 import TsconfigPathsPlugin from 'tsconfig-paths-webpack-plugin'
-import { UnifiedWebpackPluginV5 } from 'weapp-tailwindcss/webpack'
+import { WeappTailwindcss } from 'weapp-tailwindcss/webpack'
 import devConfig from './dev'
 import prodConfig from './prod'
+
+const projectRoot = path.resolve(__dirname, '..')
+
+const weappTailwindcssOptions = {
+  cssOptions: {
+    rem2rpx: true
+  },
+  tailwindcssBasedir: projectRoot,
+  injectAdditionalCssVarScope: true,
+  cssEntries: [path.resolve(projectRoot, 'src/app.css')]
+}
+
+function registerWeappTailwindcss(chain) {
+  chain.merge({
+    plugin: {
+      'weapp-tailwindcss': {
+        plugin: WeappTailwindcss,
+        args: [weappTailwindcssOptions]
+      }
+    }
+  })
+}
 
 // https://taro-docs.jd.com/docs/next/config#defineconfig-辅助函数
 export default defineConfig<'webpack5'>(async (merge, { command, mode }) => {
@@ -38,6 +60,12 @@ export default defineConfig<'webpack5'>(async (merge, { command, mode }) => {
     cache: {
       enable: false // Webpack 持久化缓存配置，建议开启。默认配置请参考：https://docs.taro.zone/docs/config-detail#cache
     },
+    // NutUI 4 的 calc() 内含嵌套 var()，cssnano 的 postcss-calc 无法解析
+    csso: {
+      config: {
+        calc: false
+      }
+    },
     // 配置全局 Scss 变量
     sass: {
       data: '@import "@nutui/nutui-react-taro/dist/styles/variables.scss";'
@@ -46,7 +74,13 @@ export default defineConfig<'webpack5'>(async (merge, { command, mode }) => {
       // JRKF 主题
       // data: `@import '@nutui/nutui-react-taro/dist/styles/variables-jrkf.scss';`
     },
+    // mini / h5 均需静默 NutUI 4 SCSS 的 @import 与全局内置函数弃用告警
     mini: {
+      sassLoaderOption: {
+        sassOptions: {
+          silenceDeprecations: ['import', 'global-builtin']
+        }
+      },
       postcss: {
         pxtransform: {
           enable: true,
@@ -64,27 +98,15 @@ export default defineConfig<'webpack5'>(async (merge, { command, mode }) => {
       },
       webpackChain(chain) {
         chain.resolve.plugin('tsconfig-paths').use(TsconfigPathsPlugin)
-        // weapp-tailwindcss 插件：rem -> rpx 转换 + NutUI 兼容
-        chain.merge({
-          plugin: {
-            'weapp-tailwindcss': {
-              plugin: UnifiedWebpackPluginV5,
-              args: [
-                {
-                  appType: 'taro',
-                  rem2rpx: true,
-                  // 解决 @tarojs/plugin-html 移除 Tailwind CSS 变量的问题
-                  injectAdditionalCssVarScope: true,
-                  // Tailwind CSS v4 需要指定 CSS 入口文件的绝对路径
-                  cssEntries: [path.resolve(__dirname, '../src/app.scss')]
-                }
-              ]
-            }
-          }
-        })
+        registerWeappTailwindcss(chain)
       }
     },
     h5: {
+      sassLoaderOption: {
+        sassOptions: {
+          silenceDeprecations: ['import', 'global-builtin']
+        }
+      },
       publicPath: '/',
       staticDirectory: 'static',
       output: {
@@ -111,6 +133,7 @@ export default defineConfig<'webpack5'>(async (merge, { command, mode }) => {
       },
       webpackChain(chain) {
         chain.resolve.plugin('tsconfig-paths').use(TsconfigPathsPlugin)
+        registerWeappTailwindcss(chain)
       }
     },
     rn: {

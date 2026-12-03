@@ -9,7 +9,7 @@
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
 │                           构建系统                                   │
-│  Taro CLI 4.1.11 → Webpack 5 → Babel → PostCSS → Tailwind CSS v4   │
+│  Taro CLI 4.3.3 → Webpack 5 → Babel → PostCSS → Tailwind CSS v4    │
 └─────────────────────────────────────────────────────────────────────┘
                               ↓
 ┌─────────────────────────────────────────────────────────────────────┐
@@ -29,15 +29,15 @@
                               ↓
 ┌─────────────────────────────────────────────────────────────────────┐
 │                         UI 组件层                                    │
-│        NutUI React Taro 3.x + Tailwind CSS v4 样式                  │
+│        NutUI React Taro 4.x + Tailwind CSS v4 样式                  │
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
 ## 技术栈
 
-- **框架**: Taro 4.1.11
+- **框架**: Taro 4.3.3
 - **UI 库**: React 18.3.1
-- **组件库**: NutUI React Taro 3.x
+- **组件库**: NutUI React Taro 4.x
 - **样式方案**: Sass + Tailwind CSS v4
 - **语言**: TypeScript 5.x
 - **构建工具**: Webpack 5
@@ -134,7 +134,7 @@ import Header from '@/components/Header'
 
 ### 环境要求
 
-- Node.js >= 18
+- Node.js >= 22.22.2（Node 24 需 >= 24.15）
 - pnpm >= 8
 - 微信开发者工具（用于小程序预览和调试）
 
@@ -364,13 +364,13 @@ function Demo() {
 
 ### 主题配置
 
-Tailwind CSS v4 使用 `@theme` 指令进行主题配置，编辑 `src/app.scss`：
+Tailwind CSS v4 使用 `@theme` 指令进行主题配置，编辑 `src/app.css`（v5 要求纯 CSS 入口）：
 
-```scss
-/* Tailwind CSS v4 */
-@import 'weapp-tailwindcss';
+```css
+@import 'tailwindcss' source(none);
 
-/* Tailwind CSS v4 主题配置 */
+@source '../src';
+
 @theme {
   /* 自定义颜色 */
   --color-primary: #00c2a0;
@@ -382,10 +382,13 @@ Tailwind CSS v4 使用 `@theme` 指令进行主题配置，编辑 `src/app.scss`
   --spacing-3: 6rpx;
   --spacing-4: 8rpx;
 }
+```
 
+NutUI 主题变量仍保留在 `src/app.scss`：
+
+```scss
 :root {
   page {
-    /* NutUI 主题变量 */
     --nutui-color-primary: #00c2a0;
   }
 }

@@ -1,0 +1,22 @@
+@import 'tailwindcss' source(none);
+
+@source '../src';
+
+@theme {
+  --color-primary: #00c2a0;
+  --color-warning: #faad14;
+
+  --spacing-1: 2rpx;
+  --spacing-2: 4rpx;
+  --spacing-3: 6rpx;
+  --spacing-4: 8rpx;
+  --spacing-5: 10rpx;
+  --spacing-6: 12rpx;
+  --spacing-8: 16rpx;
+  --spacing-10: 20rpx;
+  --spacing-12: 24rpx;
+  --spacing-16: 32rpx;
+  --spacing-20: 40rpx;
+  --spacing-24: 48rpx;
+  --spacing-32: 64rpx;
+}

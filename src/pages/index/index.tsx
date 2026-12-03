@@ -35,7 +35,7 @@ function Index() {
     console.log(`onChange is trigger ${e}`)
   }
   return (
-    <View className='page' style={{ marginTop: res.statusBarHeight }}>
+    <View className='page' style={{ marginTop: res.statusBarHeight || 0 }}>
       <SafeArea position='top' />
       <NavBar
         title='页面标题'

@@ -4,6 +4,8 @@ import { ConfigProvider } from '@nutui/nutui-react-taro'
 import zhCN from '@nutui/nutui-react-taro/dist/es/locales/zh-CN'
 // 默认主题 引入所有组件的样式文件
 import '@nutui/nutui-react-taro/dist/style.css'
+// Tailwind CSS v4 入口
+// import './app.css'
 // 全局样式
 import './app.scss'
 
